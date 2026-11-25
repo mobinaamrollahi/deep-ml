@@ -72,7 +72,7 @@ This document covers machine learning techniques explored in the deep-ml problem
 \label{para:prob-stat:dist:exp:cdf}
 \begin{equation}
     \label{eq:exp-cdf}
-    P(x; \lambda) = P(X \leq x) =
+    F(x; \lambda) = P(X \leq x) =
     \begin{cases}
         1 - e^{-\lambda x}, & x \geq 0 \\
         0, & x < 0
@@ -187,31 +187,39 @@ This document covers machine learning techniques explored in the deep-ml problem
 
 \section{Bias/Variance}
 \label{sec:bias-variance}
-Intuitvely, underfitting leads to high bias, and overfitting leads to high variance.
+Intuitively, a model with high bias underfits the data, and a model with high variance overfits it.
 
 \section{Regularization}
-\label{sec:reqularization}
-Consider the linear regression objective,:
+\label{sec:regularization}
+Consider the linear regression objective:
 \begin{equation}
-\label{eq:linear-regression}
-\mathcal{L(\theta)} = \min_{\theta} \frac{1}{2} \sum_{i=1}^{m} ||y^(i) - \mathbf{\theta}^{\Top}\mathbf{x}||^2
+    \label{eq:linear-regression}
+    \mathcal{L}(\boldsymbol{\theta}) = \frac{1}{2} \sum_{i=1}^{m} \left(y^{(i)} - \boldsymbol{\theta}^{\top}\mathbf{x}^{(i)}\right)^2.
 \end{equation}
-by adding a regulizer $\frac{\lamba}{2}||\mathbf{\theta}||^2$ which will prevent the algorithm to avoid overfitting. Now, if $\lamba$ tends to be large, then it's underfitting as we're forcing $\theta$ to be zero.
-
-Similalry, we can regulaizing a classification algorithm as follows
+Adding the regularizer $\frac{\lambda}{2}\lVert\boldsymbol{\theta}\rVert_2^2$ penalizes large parameters and helps prevent overfitting:
 \begin{equation}
-\label{eq:linear-regression}
-\mathcal{L(\theta)} = \arg \max_{\theta} \frac{1}{2} \sum_{i=1}^{m} \log P(y^{(i)}\mid \mathbf{x}^{(i)}; \mathbf{\theta}) - \lambda||\mathbf{\theta}||
+    \label{eq:regularized-linear-regression}
+    \min_{\boldsymbol{\theta}} \; \frac{1}{2} \sum_{i=1}^{m} \left(y^{(i)} - \boldsymbol{\theta}^{\top}\mathbf{x}^{(i)}\right)^2 + \frac{\lambda}{2}\lVert\boldsymbol{\theta}\rVert_2^2.
+\end{equation}
+If $\lambda$ is too large, the model underfits, since the penalty forces $\boldsymbol{\theta}$ toward zero. Setting $\lambda = 0$ recovers the unregularized objective.
+
+Similarly, we can regularize a classification algorithm, such as logistic regression, by subtracting the penalty from the log-likelihood:
+\begin{equation}
+    \label{eq:regularized-classification}
+    \hat{\boldsymbol{\theta}} = \operatorname*{argmax}_{\boldsymbol{\theta}} \; \sum_{i=1}^{m} \log P\left(y^{(i)} \mid \mathbf{x}^{(i)}; \boldsymbol{\theta}\right) - \frac{\lambda}{2}\lVert\boldsymbol{\theta}\rVert_2^2.
 \end{equation}
 
 \section{Train/Dev/Test Sets}
-We can train on the Train set, and then test the performance on the dev set. As opposed to only having the Train/Test set, this model reduces overfitting. 
-The dvision between the porporation with each set reciving the data really depends on the amount of data at hand. If the amount of data is considerable huge, we can have up to 90% of the data in the train set.
+\label{sec:train-dev-test}
+We train each candidate model on the training set, compare the candidates on the dev set to select the best model (or hyperparameters), and then report the performance of the selected model on the test set. Compared with having only a train/test split, this keeps the test set untouched during model selection, so the test error remains an unbiased estimate of the generalization error instead of being overfit to the test set.
 
-Dev set is also sometimes called the cross-validation set.
+How the data is divided among the three sets depends on the amount of data available. For a small dataset, a common split is 60/20/20. For a very large dataset, the dev and test sets only need to be large enough to compare models reliably, so 90\% or more of the data can go to the training set (e.g., 98/1/1).
 
-\section{k-fold cross validation}
-K-fold cross validation is a specicf type of cross-validation. Typically working well on the small datasets as well, we fold the training set into k folds, and each time training on k-1 out of k pieces, and testing on the one left, and each time average. Finally, we pick the best model. In the actual cross-validation, we always have a batch untouched through out the training. In the k-fold, the left out dev value also alterantes. 
+The dev set is also called the validation set or the hold-out cross-validation set.
+
+\section{$k$-Fold Cross-Validation}
+\label{sec:k-fold-cross-validation}
+$k$-fold cross-validation is a specific type of cross-validation that works well even on small datasets. We split the training set into $k$ folds. For each candidate model, we train $k$ times, each time on $k-1$ of the folds, and evaluate on the remaining fold. We then average the $k$ validation errors and pick the model with the lowest average error. A typical choice is $k = 10$. Optionally, the selected model is then retrained on the entire training set. In hold-out cross-validation, a fixed dev set is never used for training. In $k$-fold cross-validation, the held-out fold rotates, so every example is used for validation exactly once.
 
 \section{Linear Algebra}
 \label{sec:linear-algebra}
@@ -266,7 +274,7 @@ To check whether a set of vectors is linearly independent, stack them into a mat
 \begin{itemize}
     \item \texttt{torch.tensor(vector, dtype=torch.float32)} wraps the vector into a tensor of type \texttt{float32}.
     \item \texttt{torch.reshape(tensor, shape)} reshapes a tensor to the given shape; it returns a view when possible, otherwise a copy; incompatible sizes raise a \texttt{RuntimeError}.
-    \item \texttt{torch.transpose(tensor, dim0, dim1)} swaps dimensions \texttt{dim0} and \texttt{dim1} of the tensor; the two-argument form generalizes matrix transposition to higher-dimensional tensors along arbitrary axes.
+    \item \texttt{torch.transpose(tensor, dim0, dim1)} swaps dimensions \texttt{dim0} and \texttt{dim1} of the tensor, generalizing matrix transposition to higher-dimensional tensors along arbitrary axes.
 \end{itemize}
 
 \section{Machine Learning}
@@ -280,7 +288,7 @@ To check whether a set of vectors is linearly independent, stack them into a mat
 
 \subsubsection{Naive Bayes}
 \label{subsubsec:ml:gla:nb}
-The Naive Bayes classifier relies on the naive assumption that features are independent of one another. Suppose there are $K$ classes to classify the variable $y$, given a feature vector $\mathbf{x} = (x_1, \cdots, x_n)$. Based on Naive Bayes, the corresponding classifier is the function that assigns a class label $\hat{y} = C_k$ for some $k$, $1 \leq k \leq K$, as follows:
+The Naive Bayes classifier relies on the naive assumption that the features are conditionally independent of one another given the class. Suppose the label $y$ takes one of $K$ classes $C_1, \ldots, C_K$, and we are given a feature vector $\mathbf{x} = (x_1, \ldots, x_n)$. The Naive Bayes classifier assigns the class label $\hat{y} = C_k$ for some $k$, $1 \leq k \leq K$, as follows:
 \begin{equation}
 \label{eq:naive-bayes}
     \hat{y} = \operatorname*{argmax}_{1 \leq k \leq K} p(C_k) \prod_{i=1}^{n} p(x_i \mid C_k).
