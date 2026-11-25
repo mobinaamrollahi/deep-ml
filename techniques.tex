@@ -185,6 +185,34 @@ This document covers machine learning techniques explored in the deep-ml problem
 \subsection{Maximum Likelihood Estimation}
 \label{subsec:prob-stat:maximum-likelihood-estimation}
 
+\section{Bias/Variance}
+\label{sec:bias-variance}
+Intuitvely, underfitting leads to high bias, and overfitting leads to high variance.
+
+\section{Regularization}
+\label{sec:reqularization}
+Consider the linear regression objective,:
+\begin{equation}
+\label{eq:linear-regression}
+\mathcal{L(\theta)} = \min_{\theta} \frac{1}{2} \sum_{i=1}^{m} ||y^(i) - \mathbf{\theta}^{\Top}\mathbf{x}||^2
+\end{equation}
+by adding a regulizer $\frac{\lamba}{2}||\mathbf{\theta}||^2$ which will prevent the algorithm to avoid overfitting. Now, if $\lamba$ tends to be large, then it's underfitting as we're forcing $\theta$ to be zero.
+
+Similalry, we can regulaizing a classification algorithm as follows
+\begin{equation}
+\label{eq:linear-regression}
+\mathcal{L(\theta)} = \arg \max_{\theta} \frac{1}{2} \sum_{i=1}^{m} \log P(y^{(i)}\mid \mathbf{x}^{(i)}; \mathbf{\theta}) - \lambda||\mathbf{\theta}||
+\end{equation}
+
+\section{Train/Dev/Test Sets}
+We can train on the Train set, and then test the performance on the dev set. As opposed to only having the Train/Test set, this model reduces overfitting. 
+The dvision between the porporation with each set reciving the data really depends on the amount of data at hand. If the amount of data is considerable huge, we can have up to 90% of the data in the train set.
+
+Dev set is also sometimes called the cross-validation set.
+
+\section{k-fold cross validation}
+K-fold cross validation is a specicf type of cross-validation. Typically working well on the small datasets as well, we fold the training set into k folds, and each time training on k-1 out of k pieces, and testing on the one left, and each time average. Finally, we pick the best model. In the actual cross-validation, we always have a batch untouched through out the training. In the k-fold, the left out dev value also alterantes. 
+
 \section{Linear Algebra}
 \label{sec:linear-algebra}
 
