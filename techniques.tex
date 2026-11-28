@@ -221,6 +221,58 @@ The dev set is also called the validation set or the hold-out cross-validation s
 \label{sec:k-fold-cross-validation}
 $k$-fold cross-validation is a specific type of cross-validation that works well even on small datasets. We split the training set into $k$ folds. For each candidate model, we train $k$ times, each time on $k-1$ of the folds, and evaluate on the remaining fold. We then average the $k$ validation errors and pick the model with the lowest average error. A typical choice is $k = 10$. Optionally, the selected model is then retrained on the entire training set. In hold-out cross-validation, a fixed dev set is never used for training. In $k$-fold cross-validation, the held-out fold rotates, so every example is used for validation exactly once.
 
+\section{Decision Trees}
+\label{sec:decision-trees}
+These models are interpertable, can work with categorical variables, and fast. However, they don't have any additive structure (what does that mean) they have high variance, bad at additive features, and low predictive accuracies. 
+
+\subsection{Binary Classification}
+
+\subsection{Regression}
+
+\subsection{Multi-Catgeorical Clasiification}
+
+\subsection{Regularization}
+there are four ways to do regularizzation for decision trees:
+1. minimum leaf size
+2. maximum tree depth
+3. maximum number of nodes
+4. minimum decrease in loss
+5. pruninig: using missclafication results on the validation set
+
+\subsection{Run Time}
+Assuming we have $\examples$ data points, $\features$ features, the the maximum depth of the tree is $\depth$, then each point is part of $\BigO(\depth)$, and the cost of point at each node is $\BigO(\features)$. Thus, the run-time is $\BigO(\depth\features\examples)$
+
+\subsection{Losses}
+\subsubsection{Missclassification Loss}
+
+\subsubsection{Cross-Entropy Loss}
+
+\subsubsection{Gini Loss}
+
+\section{Ensemble Methods}
+\label{sec:ensemble-methods}
+Ways to ensemble is to either 1) use different algorithms to train on the train set, 2) having different training sets, 3) bagging(short-handed for bootstrap aggregation), and 4) boosting (adaboost or xgboost). 
+
+\subsection{Bootstrap}
+Suppose the number of examples $\examples$ is representing the whole population $P$. Now, for each models, we take a subset of samples $Z \subseteq \examples$ and we train a model on this subset. Finally, we take an average of all such models. Thus, suppose for such one model, you have $Z_1, \cdots, Z_M$ as you bootsrapt samples, and the train model $G_M$ on $Z_m$. Then the performance of our meta-model known as $G(m)$ is as follows:
+\begin{equation}
+    G(m) = \frac{\sum_{m=1}^M G_m(x)}{M}
+\end{equation}
+
+now, to analyze the bia-variance, we have as follows:
+\begin{equation}
+    Var(\bar{X}) = p\sigma^2 + \frac{1-p}{M}\sigma^2
+\end{equation}
+It turns out having more $M$ then we have less variance. However, there's a bound on how much we can decrese the variance (\cite approprita source). While decreasing the vairance however, the bias slightly increases because of random sub-sampling. 
+
+\subsection{Decistion trees + Bagging}
+Decision trees have high variance and low bias. Thus, they're idea fit for bagging. Such combo is called Random Forests (is this true?). At each split, consider only a fraction of your total features. 
+
+one equations about the bagging
+
+\subsection{Bossting}
+Bossting will work on decreasing the bias of the models, as opposed to bagging which decreses the variance.
+
 \section{Linear Algebra}
 \label{sec:linear-algebra}
 
@@ -233,6 +285,8 @@ $k$-fold cross-validation is a specific type of cross-validation that works well
     \label{eq:cosine-similarity}
     \text{cosine similarity}(A, B) = \frac{A \cdot B}{\lVert A \rVert \, \lVert B \rVert}
 \end{equation}
+
+
 
 \subsection{Linear Independence}
 \label{subsec:linear-algebra:linear-independence}
