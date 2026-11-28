@@ -5,6 +5,8 @@
 \usepackage{geometry}
 \geometry{margin=1in}
 
+\input{macros}
+
 \title{Deep ML Techniques}
 \author{Mobina Amrollahi}
 \date{\today}
@@ -223,55 +225,70 @@ $k$-fold cross-validation is a specific type of cross-validation that works well
 
 \section{Decision Trees}
 \label{sec:decision-trees}
-These models are interpertable, can work with categorical variables, and fast. However, they don't have any additive structure (what does that mean) they have high variance, bad at additive features, and low predictive accuracies. 
+Decision trees are interpretable, can work with categorical variables, and are fast to evaluate. However, they lack additive structure (i.e., predictions are not a sum of per-feature contributions, but rather a sequence of binary partitions), exhibit high variance, and tend to have low predictive accuracy on their own.
 
 \subsection{Binary Classification}
+\label{subsec:decision-trees:binary-classification}
 
 \subsection{Regression}
+\label{subsec:decision-trees:regression}
 
-\subsection{Multi-Catgeorical Clasiification}
+\subsection{Multi-Class Classification}
+\label{subsec:decision-trees:multi-class-classification}
 
 \subsection{Regularization}
-there are four ways to do regularizzation for decision trees:
-1. minimum leaf size
-2. maximum tree depth
-3. maximum number of nodes
-4. minimum decrease in loss
-5. pruninig: using missclafication results on the validation set
+\label{subsec:decision-trees:regularization}
+There are five ways to regularize decision trees:
+\begin{enumerate}
+    \item minimum leaf size
+    \item maximum tree depth
+    \item maximum number of nodes
+    \item minimum decrease in loss
+    \item pruning: using misclassification results on the validation set
+\end{enumerate}
 
 \subsection{Run Time}
-Assuming we have $\examples$ data points, $\features$ features, the the maximum depth of the tree is $\depth$, then each point is part of $\BigO(\depth)$, and the cost of point at each node is $\BigO(\features)$. Thus, the run-time is $\BigO(\depth\features\examples)$
+\label{subsec:decision-trees:run-time}
+Assuming we have $\examples$ data points, $\features$ features, and the maximum depth of the tree is $\depth$, each data point passes through $\BigO(\depth)$ nodes, and the cost at each node is $\BigO(\features)$. Thus, the total run-time is $\BigO(\depth \cdot \features \cdot \examples)$.
 
 \subsection{Losses}
-\subsubsection{Missclassification Loss}
+\label{subsec:decision-trees:losses}
+
+\subsubsection{Misclassification Loss}
+\label{subsubsec:decision-trees:losses:misclassification}
 
 \subsubsection{Cross-Entropy Loss}
+\label{subsubsec:decision-trees:losses:cross-entropy}
 
 \subsubsection{Gini Loss}
+\label{subsubsec:decision-trees:losses:gini}
 
 \section{Ensemble Methods}
 \label{sec:ensemble-methods}
-Ways to ensemble is to either 1) use different algorithms to train on the train set, 2) having different training sets, 3) bagging(short-handed for bootstrap aggregation), and 4) boosting (adaboost or xgboost). 
+Ways to ensemble models include: (1) using different algorithms trained on the same training set, (2) using different training sets, (3) bagging (short for bootstrap aggregation), and (4) boosting (e.g., AdaBoost or XGBoost).
 
 \subsection{Bootstrap}
-Suppose the number of examples $\examples$ is representing the whole population $P$. Now, for each models, we take a subset of samples $Z \subseteq \examples$ and we train a model on this subset. Finally, we take an average of all such models. Thus, suppose for such one model, you have $Z_1, \cdots, Z_M$ as you bootsrapt samples, and the train model $G_M$ on $Z_m$. Then the performance of our meta-model known as $G(m)$ is as follows:
+\label{subsec:ensemble-methods:bootstrap}
+Suppose the number of examples $\examples$ represents the whole population $P$. For each model, we take a bootstrap sample $Z_m$ and train a model $G_m$ on it. The meta-model $G$ averages all such models:
 \begin{equation}
-    G(m) = \frac{\sum_{m=1}^M G_m(x)}{M}
+    \label{eq:bootstrap-aggregation}
+    G(x) = \frac{1}{M}\sum_{m=1}^{M} G_m(x).
 \end{equation}
 
-now, to analyze the bia-variance, we have as follows:
+To analyze the bias-variance tradeoff, let $\rho$ be the pairwise correlation between any two base models and $\sigma^2$ be their common variance. The variance of the averaged model is:
 \begin{equation}
-    Var(\bar{X}) = p\sigma^2 + \frac{1-p}{M}\sigma^2
+    \label{eq:bagging-variance}
+    \operatorname{Var}(G(x)) = \rho\sigma^2 + \frac{1-\rho}{M}\sigma^2.
 \end{equation}
-It turns out having more $M$ then we have less variance. However, there's a bound on how much we can decrese the variance (\cite approprita source). While decreasing the vairance however, the bias slightly increases because of random sub-sampling. 
+Having more models (larger $M$) reduces the variance. However, as $M \to \infty$, the variance approaches $\rho\sigma^2$, so there is a lower bound on how much variance can be reduced. While decreasing the variance, the bias slightly increases due to random sub-sampling.
 
-\subsection{Decistion trees + Bagging}
-Decision trees have high variance and low bias. Thus, they're idea fit for bagging. Such combo is called Random Forests (is this true?). At each split, consider only a fraction of your total features. 
+\subsection{Decision Trees and Bagging}
+\label{subsec:ensemble-methods:decision-trees-bagging}
+Decision trees have high variance and low bias, making them an ideal fit for bagging. This combination is called a Random Forest. At each split, only a random subset of features is considered, which decorrelates the trees and further reduces variance.
 
-one equations about the bagging
-
-\subsection{Bossting}
-Bossting will work on decreasing the bias of the models, as opposed to bagging which decreses the variance.
+\subsection{Boosting}
+\label{subsec:ensemble-methods:boosting}
+Boosting works on decreasing the bias of the models, as opposed to bagging, which decreases the variance.
 
 \section{Linear Algebra}
 \label{sec:linear-algebra}
