@@ -256,12 +256,24 @@ Assuming we have $\examples$ data points, $\features$ features, and the maximum 
 
 \subsubsection{Misclassification Loss}
 \label{subsubsec:decision-trees:losses:misclassification}
+\begin{equation}
+    \label{eq:dt-misclassification}
+    E = 1 - \max_{1 \le k \le K} p_k
+\end{equation}
 
 \subsubsection{Cross-Entropy Loss}
 \label{subsubsec:decision-trees:losses:cross-entropy}
+\begin{equation}
+    \label{eq:dt-cross-entropy}
+    H = -\sum_{k=1}^{K} p_k \log p_k
+\end{equation}
 
 \subsubsection{Gini Loss}
 \label{subsubsec:decision-trees:losses:gini}
+\begin{equation}
+    \label{eq:dt-gini}
+    G = \sum_{k=1}^{K} p_k(1 - p_k) = 1 - \sum_{k=1}^{K} p_k^2
+\end{equation}
 
 \section{Ensemble Methods}
 \label{sec:ensemble-methods}
