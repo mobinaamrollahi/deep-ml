@@ -3,6 +3,9 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
 \geometry{margin=1in}
 
 \input{macros}
@@ -24,164 +27,60 @@ This document covers machine learning techniques explored in the deep-ml problem
 
 \subsection{Distributions}
 \label{subsec:prob-stat:dist}
+The table below summarizes the PDF/PMF, CDF, mean, and variance of common distributions. For piecewise CDFs, the formula shown holds over the support of the distribution.
 
-\subsubsection{Normal (Gaussian)}
-\label{subsubsec:prob-stat:dist:norm}
+\renewcommand{\arraystretch}{2.5}
+\begin{table}[h!]
+\centering
+\caption{Common probability distributions}
+\label{tab:distributions}
+\begin{tabularx}{\textwidth}{l X X c c}
+\toprule
+\textbf{Distribution} & \textbf{PDF / PMF} & \textbf{CDF} & \textbf{Mean} & \textbf{Variance} \\
+\midrule
+$\Normal(\mu,\sigma^2)$ &
+  $\dfrac{1}{\sigma\sqrt{2\pi}}\exp\!\left(-\dfrac{(x-\mu)^2}{2\sigma^2}\right)$ &
+  $\frac{1}{2}\!\left[1+\operatorname{erf}\!\left(\frac{x-\mu}{\sigma\sqrt{2}}\right)\right]$ &
+  $\mu$ & $\sigma^2$ \\
+$\operatorname{Exp}(\lambda)$ &
+  $\lambda e^{-\lambda x}\ (x\ge 0)$ &
+  $1-e^{-\lambda x}\ (x\ge 0)$ &
+  $\dfrac{1}{\lambda}$ & $\dfrac{1}{\lambda^2}$ \\
+$\operatorname{Poisson}(\lambda)$ &
+  $\dfrac{\lambda^k e^{-\lambda}}{k!}$ &
+  $e^{-\lambda}\!\displaystyle\sum_{j=0}^{\lfloor k\rfloor}\dfrac{\lambda^j}{j!}$ &
+  $\lambda$ & $\lambda$ \\
+$\operatorname{Bern}(p)$ &
+  $p^x(1-p)^{1-x}\ (x\in\{0,1\})$ &
+  $\begin{cases}0 & x<0\\1-p & 0\le x<1\\1 & x\ge 1\end{cases}$ &
+  $p$ & $p(1-p)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\renewcommand{\arraystretch}{1}
 
-\paragraph{PDF}
-\label{para:prob-stat:dist:norm:pdf}
-\begin{equation}
-    \label{eq:norm-pdf}
-    p(x;\, \mu, \sigma^2) = \frac{1}{\sigma\sqrt{2\pi}}\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)
-\end{equation}
+\subsection{Softmax}
+\label{subsec:prob-stat:softmax}
 
-\paragraph{CDF}
-\label{para:prob-stat:dist:norm:cdf}
-\begin{equation}
-    \label{eq:norm-cdf}
-    \Phi(x;\, \mu, \sigma^2) = P(X \leq x) = \frac{1}{2}\left[1 + \operatorname{erf}\!\left(\frac{x - \mu}{\sigma\sqrt{2}}\right)\right]
-\end{equation}
-
-\paragraph{Mean}
-\label{para:prob-stat:dist:norm:mean}
-\begin{equation}
-    \label{eq:norm-mean}
-    \mathbb{E}[X] = \mu
-\end{equation}
-
-\paragraph{Variance}
-\label{para:prob-stat:dist:norm:variance}
-\begin{equation}
-    \label{eq:norm-variance}
-    \operatorname{Var}(X) = \sigma^2
-\end{equation}
-
-\subsubsection{Exponential}
-\label{subsubsec:prob-stat:dist:exp}
-
-\paragraph{PDF}
-\label{para:prob-stat:dist:exp:pdf}
-\begin{equation}
-    \label{eq:exp-pdf}
-    p(x; \lambda) =
-    \begin{cases}
-        \lambda e^{-\lambda x}, & x \geq 0 \\
-        0, & x < 0
-    \end{cases}
-\end{equation}
-
-\paragraph{CDF}
-\label{para:prob-stat:dist:exp:cdf}
-\begin{equation}
-    \label{eq:exp-cdf}
-    F(x; \lambda) = P(X \leq x) =
-    \begin{cases}
-        1 - e^{-\lambda x}, & x \geq 0 \\
-        0, & x < 0
-    \end{cases}
-\end{equation}
-
-\paragraph{Mean}
-\label{para:prob-stat:dist:exp:mean}
-\begin{equation}
-    \label{eq:exp-mean}
-    \mathbb{E}[X] = \frac{1}{\lambda}
-\end{equation}
-
-\paragraph{Variance}
-\label{para:prob-stat:dist:exp:variance}
-\begin{equation}
-    \label{eq:exp-variance}
-    \operatorname{Var}(X) = \frac{1}{\lambda^2}
-\end{equation}
-
-\subsubsection{Poisson}
-\label{subsubsec:prob-stat:dist:poiss}
-
-\paragraph{PMF}
-\label{para:prob-stat:dist:poiss:pmf}
-\begin{equation}
-    \label{eq:poiss-pmf}
-    f(k; \lambda) = P(X=k) = \frac{\lambda^k e^{-\lambda}}{k!}
-\end{equation}
-
-\paragraph{CDF}
-\label{para:prob-stat:dist:poiss:cdf}
-\begin{equation}
-    \label{eq:poiss-cdf}
-    F(k; \lambda) = P(X \leq k) = e^{-\lambda} \sum_{j=0}^{\lfloor k \rfloor} \frac{\lambda^j}{j!}
-\end{equation}
-
-\paragraph{Mean}
-\label{para:prob-stat:dist:poiss:mean}
-\begin{equation}
-    \label{eq:poiss-mean}
-    \mathbb{E}[X] = \lambda
-\end{equation}
-
-\paragraph{Variance}
-\label{para:prob-stat:dist:poiss:variance}
-\begin{equation}
-    \label{eq:poiss-variance}
-    \operatorname{Var}(X) = \lambda
-\end{equation}
-
-\subsubsection{Bernoulli}
-\label{subsubsec:prob-stat:dist:bern}
-
-\paragraph{PMF}
-\label{para:prob-stat:dist:bern:pmf}
-\begin{equation}
-    \label{eq:bern-pmf}
-    P(X = x) =
-    \begin{cases}
-        1 - p, & x = 0 \\
-        p, & x = 1
-    \end{cases}
-\end{equation}
-
-\paragraph{CDF}
-\label{para:prob-stat:dist:bern:cdf}
-\begin{equation}
-    \label{eq:bern-cdf}
-    P(X \le x) =
-    \begin{cases}
-        0, & x < 0 \\
-        1-p, & 0 \le x < 1 \\
-        1, & x \ge 1
-    \end{cases}
-\end{equation}
-
-\paragraph{Mean}\label{para:prob-stat:dist:bern:mean}
-\begin{equation}
-    \label{eq:bern-mean}
-    \mathbb{E}[X] = 0 \times (1 - p) + 1 \times p = p
-\end{equation}
-
-\paragraph{Variance}
-\label{para:prob-stat:dist:bern:variance}
-\begin{equation}
-    \label{eq:bern-variance}
-    \operatorname{Var}(X) = p (1-p)
-\end{equation}
-
-\subsection{Softmax}\label{subsec:prob-stat:softmax}
-\subsubsection{Softmax Probabilities}\label{subsubsec:prob-stat:softmax:prob}
+\subsubsection{Softmax Probabilities}
+\label{subsubsec:prob-stat:softmax:prob}
 \begin{equation}
     \label{eq:softmax}
-    \sigma(\mathbf{z})_i = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}
+    \sigmoid(\mathbf{z})_i = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}
 \end{equation}
 
-\subsubsection{Logarithm of Softmax Probabilities}\label{subsubsec:prob-stat:softmax:log}
+\subsubsection{Logarithm of Softmax Probabilities}
+\label{subsubsec:prob-stat:softmax:log}
 \begin{equation}
     \label{eq:log-softmax}
-    \log \sigma(\mathbf{z})_i = z_i - \log \sum_{j=1}^{K} e^{z_j}
+    \log \sigmoid(\mathbf{z})_i = z_i - \log \sum_{j=1}^{K} e^{z_j}
 \end{equation}
 
-\subsubsection{Stable Softmax}\label{subsubsec:prob-stat:softmax:stable}
+\subsubsection{Stable Softmax}
+\label{subsubsec:prob-stat:softmax:stable}
 \begin{equation}
     \label{eq:stable-softmax}
-    \sigma(\mathbf{z})_i = \frac{e^{z_i - \max_k z_k}}{\sum_{j=1}^{K} e^{z_j - \max_k z_k}}
+    \sigmoid(\mathbf{z})_i = \frac{e^{z_i - \max_k z_k}}{\sum_{j=1}^{K} e^{z_j - \max_k z_k}}
 \end{equation}
 
 \subsection{Maximum Likelihood Estimation}
@@ -196,19 +95,19 @@ Intuitively, a model with high bias underfits the data, and a model with high va
 Consider the linear regression objective:
 \begin{equation}
     \label{eq:linear-regression}
-    \mathcal{L}(\boldsymbol{\theta}) = \frac{1}{2} \sum_{i=1}^{m} \left(y^{(i)} - \boldsymbol{\theta}^{\top}\mathbf{x}^{(i)}\right)^2.
+    \Loss(\weights) = \frac{1}{2} \sum_{i=1}^{m} \left(y^{(i)} - \weights^{\Transpose}\mathbf{x}^{(i)}\right)^2.
 \end{equation}
-Adding the regularizer $\frac{\lambda}{2}\lVert\boldsymbol{\theta}\rVert_2^2$ penalizes large parameters and helps prevent overfitting:
+Adding the regularizer $\frac{\lambda}{2}\lVert\weights\rVert_2^2$ penalizes large parameters and helps prevent overfitting:
 \begin{equation}
     \label{eq:regularized-linear-regression}
-    \min_{\boldsymbol{\theta}} \; \frac{1}{2} \sum_{i=1}^{m} \left(y^{(i)} - \boldsymbol{\theta}^{\top}\mathbf{x}^{(i)}\right)^2 + \frac{\lambda}{2}\lVert\boldsymbol{\theta}\rVert_2^2.
+    \min_{\weights} \; \frac{1}{2} \sum_{i=1}^{m} \left(y^{(i)} - \weights^{\Transpose}\mathbf{x}^{(i)}\right)^2 + \frac{\lambda}{2}\lVert\weights\rVert_2^2.
 \end{equation}
-If $\lambda$ is too large, the model underfits, since the penalty forces $\boldsymbol{\theta}$ toward zero. Setting $\lambda = 0$ recovers the unregularized objective.
+If $\lambda$ is too large, the model underfits, since the penalty forces $\weights$ toward zero. Setting $\lambda = 0$ recovers the unregularized objective.
 
 Similarly, we can regularize a classification algorithm, such as logistic regression, by subtracting the penalty from the log-likelihood:
 \begin{equation}
     \label{eq:regularized-classification}
-    \hat{\boldsymbol{\theta}} = \operatorname*{argmax}_{\boldsymbol{\theta}} \; \sum_{i=1}^{m} \log P\left(y^{(i)} \mid \mathbf{x}^{(i)}; \boldsymbol{\theta}\right) - \frac{\lambda}{2}\lVert\boldsymbol{\theta}\rVert_2^2.
+    \hat{\weights} = \argmax_{\weights} \; \sum_{i=1}^{m} \log P\left(y^{(i)} \mid \mathbf{x}^{(i)}; \weights\right) - \frac{\lambda}{2}\lVert\weights\rVert_2^2.
 \end{equation}
 
 \section{Train/Dev/Test Sets}
@@ -253,27 +152,33 @@ Assuming we have $\examples$ data points, $\features$ features, and the maximum 
 
 \subsection{Losses}
 \label{subsec:decision-trees:losses}
+Let $p_k$ denote the fraction of training examples at the node belonging to class $k$, for $k = 1, \ldots, K$. The table below defines each impurity measure, the problems it is used in, and how class probabilities are assigned.
 
-\subsubsection{Misclassification Loss}
-\label{subsubsec:decision-trees:losses:misclassification}
-\begin{equation}
-    \label{eq:dt-misclassification}
-    E = 1 - \max_{1 \le k \le K} p_k
-\end{equation}
-
-\subsubsection{Cross-Entropy Loss}
-\label{subsubsec:decision-trees:losses:cross-entropy}
-\begin{equation}
-    \label{eq:dt-cross-entropy}
-    H = -\sum_{k=1}^{K} p_k \log p_k
-\end{equation}
-
-\subsubsection{Gini Loss}
-\label{subsubsec:decision-trees:losses:gini}
-\begin{equation}
-    \label{eq:dt-gini}
-    G = \sum_{k=1}^{K} p_k(1 - p_k) = 1 - \sum_{k=1}^{K} p_k^2
-\end{equation}
+\renewcommand{\arraystretch}{2}
+\begin{table}[h!]
+\centering
+\caption{Decision-tree impurity measures and classification rules}
+\label{tab:dt-losses}
+\begin{tabularx}{\textwidth}{l X c X}
+\toprule
+\textbf{Loss} & \textbf{Formula} & \textbf{Used In} & \textbf{Class Probability} \\
+\midrule
+Misclassification &
+  $E = 1 - \max_{k} p_k$ &
+  Classification &
+  $\hat{y} = \argmax_k\, p_k$ \\
+Cross-entropy &
+  $H = -\sum_{k=1}^K p_k \log p_k$ &
+  Classification, neural networks &
+  Softmax: $p_k = \sigmoid(\mathbf{z})_k$ \\
+Gini &
+  $G = 1 - \sum_{k=1}^K p_k^2$ &
+  Decision tree splits &
+  $p_k$ from leaf proportions \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\renewcommand{\arraystretch}{1}
 
 \section{Ensemble Methods}
 \label{sec:ensemble-methods}
@@ -290,7 +195,7 @@ Suppose the number of examples $\examples$ represents the whole population $P$. 
 To analyze the bias-variance tradeoff, let $\rho$ be the pairwise correlation between any two base models and $\sigma^2$ be their common variance. The variance of the averaged model is:
 \begin{equation}
     \label{eq:bagging-variance}
-    \operatorname{Var}(G(x)) = \rho\sigma^2 + \frac{1-\rho}{M}\sigma^2.
+    \Var(G(x)) = \rho\sigma^2 + \frac{1-\rho}{M}\sigma^2.
 \end{equation}
 Having more models (larger $M$) reduces the variance. However, as $M \to \infty$, the variance approaches $\rho\sigma^2$, so there is a lower bound on how much variance can be reduced. While decreasing the variance, the bias slightly increases due to random sub-sampling.
 
@@ -303,33 +208,11 @@ Decision trees have high variance and low bias, making them an ideal fit for bag
 Boosting works on decreasing the bias of the models, as opposed to bagging, which decreases the variance.
 
 \section{Neural Networks}
-Deep learning started accelerating when the computaional power, data avialability, and distictiveness in algorithms started to increase. There are two terms in the deep learning:
-1) neuron which consists of the linear and activation part. 2) and model, which is the architecture and the numebr of parameters. 3) layers: nodes that have no connection to each other: except for input and the output layer, the ones in the middle are hidden layers. While the input layer understands the fundamental information of the images such as edges, then the hidden layers might understand the mouth or ears. However, since we don't know what they'll learn, they're called hidden layers. Some times names such as black box or end-to-end learning might ring a bell.
-
-\subsection{Representing Logsitic Regression as a Deep learning}
-Suppose our goal is to find cates in the images, where the label of each image is 1 if there's at least one cat present in the image, and zero otherwise.  Then, consider an image $\image \in \R^{64 \times 64 \times 3}$ to be a 64 by 64 image with the RGB channles. In the regual logisting regression model, we'll follow the following algorithm:
-\begin{enumerate}
-    \item intialize $\weights$, $\bias$
-    \item Find the optimal $\weights,$ $\bias$
-    \item Use $\hat{y} = \sigma(\weights X +b)$ to predict the output of prediction
-\end{enumerate}
-To find the optimal value of $\weights$, and $\bias$ on the second step, 
-\begin{equation}
-    put the logistixc regressio weights.
-\end{equation}
-In number of parameters of such model is $64 \times 64 \times 3 + 1$, which is the dimension of $\weights$ + the dimension of $\bias$.
-
-\subsection{Multi-class Classification}
-Suppose we want to fine cat/lion/igvana. To be able to do such prediction, we can add one layer dedicated to each class. To make sure that only one of the outcomes becomes most likely, we can use the softmax probability for three classes. Both methods have the same number of trainable parameters. 
-
-\subsubsection{Loss}
-we will have three loss functions, and sum them together. 
-\begin{equation}
-    write the logg loss for multi-class. 
-\end{equation}
+\label{sec:neural-networks}
+Deep learning began accelerating when computational power, data availability, and algorithmic innovation all improved simultaneously. There are three key terms in deep learning: (1) a \textit{neuron}, which consists of a linear transformation followed by an activation function; (2) a \textit{model}, defined by its architecture and the number of trainable parameters; and (3) \textit{layers}, sets of neurons with no connections among themselves. Except for the input and output layers, the intermediate ones are called hidden layers. While the input layer captures low-level features such as edges, the hidden layers may learn higher-level representations such as shapes or object parts. Because we do not prescribe what they learn, they are called hidden; this is also the basis for terms such as \textit{black box} and \textit{end-to-end learning}.
 
 \subsection{Propagation Equations}
-
+\label{subsec:neural-networks:propagation}
 
 \section{Linear Algebra}
 \label{sec:linear-algebra}
@@ -343,8 +226,6 @@ we will have three loss functions, and sum them together.
     \label{eq:cosine-similarity}
     \text{cosine similarity}(A, B) = \frac{A \cdot B}{\lVert A \rVert \, \lVert B \rVert}
 \end{equation}
-
-
 
 \subsection{Linear Independence}
 \label{subsec:linear-algebra:linear-independence}
@@ -392,6 +273,34 @@ To check whether a set of vectors is linearly independent, stack them into a mat
 \section{Machine Learning}
 \label{sec:ml}
 
+\subsection{Logistic Regression}
+\label{subsec:ml:logistic-regression}
+Suppose our goal is to find cats in images, where the label of each image is 1 if at least one cat is present and 0 otherwise. Consider an image $\image \in \R^{64 \times 64 \times 3}$, a $64 \times 64$ RGB image. The logistic regression algorithm is:
+\begin{enumerate}
+    \item Initialize $\weights$ and $\bias$.
+    \item Find the optimal $\weights$ and $\bias$ by minimizing the binary cross-entropy loss:
+    \begin{equation}
+        \label{eq:logistic-regression-loss}
+        \Loss(\weights, \bias) = -\frac{1}{\examples}\sum_{i=1}^{\examples}\left[y^{(i)}\log\hat{y}^{(i)} + (1-y^{(i)})\log(1-\hat{y}^{(i)})\right],
+    \end{equation}
+    where $\hat{y}^{(i)} = \sigmoid\!\left(\weights^{\Transpose}\mathbf{x}^{(i)} + \bias\right)$.
+    \item Predict $\hat{y} = \sigmoid\!\left(\weights^{\Transpose}\mathbf{x} + \bias\right)$.
+\end{enumerate}
+The number of parameters of this model is $64 \times 64 \times 3 + 1$, equal to the dimension of $\weights$ plus the dimension of $\bias$.
+
+\subsection{Multi-class Classification}
+\label{subsec:ml:multi-class-classification}
+Suppose we want to classify an image as cat, lion, or iguana. We add one output unit per class and apply softmax to ensure the outputs form a valid probability distribution. The number of trainable parameters is the same as in the binary case scaled by the number of classes.
+
+\subsubsection{Loss}
+\label{subsubsec:ml:multi-class-classification:loss}
+The multi-class cross-entropy loss sums the log-loss across all $K$ classes:
+\begin{equation}
+    \label{eq:multi-class-loss}
+    \Loss = -\sum_{k=1}^{K} y_k \log \hat{y}_k,
+\end{equation}
+where $y_k = \Indicator[y = k]$ is the one-hot label and $\hat{y}_k = \sigmoid(\mathbf{z})_k$ is the softmax probability for class $k$.
+
 \subsection{Generative Learning Algorithms}
 \label{subsec:ml:gla}
 
@@ -403,7 +312,7 @@ To check whether a set of vectors is linearly independent, stack them into a mat
 The Naive Bayes classifier relies on the naive assumption that the features are conditionally independent of one another given the class. Suppose the label $y$ takes one of $K$ classes $C_1, \ldots, C_K$, and we are given a feature vector $\mathbf{x} = (x_1, \ldots, x_n)$. The Naive Bayes classifier assigns the class label $\hat{y} = C_k$ for some $k$, $1 \leq k \leq K$, as follows:
 \begin{equation}
 \label{eq:naive-bayes}
-    \hat{y} = \operatorname*{argmax}_{1 \leq k \leq K} p(C_k) \prod_{i=1}^{n} p(x_i \mid C_k).
+    \hat{y} = \argmax_{1 \leq k \leq K} p(C_k) \prod_{i=1}^{n} p(x_i \mid C_k).
 \end{equation}
 
 \subsubsection{Laplace Smoothing}
