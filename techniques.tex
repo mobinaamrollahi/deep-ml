@@ -6,6 +6,8 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
 \geometry{margin=1in}
 
 \input{macros}
@@ -296,6 +298,42 @@ Boosting works on decreasing the bias of the models, as opposed to bagging, whic
 
 \subsection{Neural Networks}
 \label{subsec:ml:neural-networks}
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+    neuron/.style={circle, draw, thick, minimum size=1cm, inner sep=0pt},
+    >=latex
+]
+    % Input layer
+    \node[neuron] (x1) at (0,  2) {$x_1$};
+    \node[neuron] (x2) at (0,  0) {$x_2$};
+    \node[neuron] (x3) at (0, -2) {$x_3$};
+
+    % Hidden layer
+    \node[neuron] (h1) at (3.5,  1) {$h_1$};
+    \node[neuron] (h2) at (3.5, -1) {$h_2$};
+
+    % Output layer
+    \node[neuron] (out) at (7, 0) {$\prediction$};
+
+    % Input -> Hidden connections
+    \foreach \i in {x1, x2, x3}
+        \foreach \j in {h1, h2}
+            \draw[->, gray] (\i) -- (\j);
+
+    % Hidden -> Output connections
+    \foreach \j in {h1, h2}
+        \draw[->, gray] (\j) -- (out);
+
+    % Layer labels
+    \node[font=\small] at (0,   3.2) {\textbf{Input}};
+    \node[font=\small] at (3.5, 3.2) {\textbf{Hidden}};
+    \node[font=\small] at (7,   3.2) {\textbf{Output}};
+\end{tikzpicture}
+\caption{Fully connected neural network: 3 input neurons, 1 hidden layer with 2 neurons, 1 output neuron.}
+\label{fig:neural-network}
+\end{figure}
+
 Deep learning began accelerating when computational power, data availability, and algorithmic innovation all improved simultaneously. There are three key terms in deep learning: (1) a \textit{neuron}, which consists of a linear transformation followed by an activation function; (2) a \textit{model}, defined by its architecture and the number of trainable parameters; and (3) \textit{layers}, sets of neurons with no connections among themselves. Except for the input and output layers, the intermediate ones are called hidden layers. While the input layer captures low-level features such as edges, the hidden layers may learn higher-level representations such as shapes or object parts. Because we do not prescribe what they learn, they are called hidden; this is also the basis for terms such as \textit{black box} and \textit{end-to-end learning}.
 
 \subsubsection{Activation Functions}
