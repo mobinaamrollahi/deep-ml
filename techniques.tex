@@ -298,6 +298,32 @@ Boosting works on decreasing the bias of the models, as opposed to bagging, whic
 \label{subsec:ml:neural-networks}
 Deep learning began accelerating when computational power, data availability, and algorithmic innovation all improved simultaneously. There are three key terms in deep learning: (1) a \textit{neuron}, which consists of a linear transformation followed by an activation function; (2) a \textit{model}, defined by its architecture and the number of trainable parameters; and (3) \textit{layers}, sets of neurons with no connections among themselves. Except for the input and output layers, the intermediate ones are called hidden layers. While the input layer captures low-level features such as edges, the hidden layers may learn higher-level representations such as shapes or object parts. Because we do not prescribe what they learn, they are called hidden; this is also the basis for terms such as \textit{black box} and \textit{end-to-end learning}.
 
+\subsubsection{Activation Functions}
+\label{subsubsec:ml:neural-networks:activation-functions}
+Activation functions introduce non-linearity into the network. The table below gives the formula, output range, and derivative of common activation functions.
+
+\renewcommand{\arraystretch}{2.2}
+\begin{table}[h!]
+\centering
+\caption{Common activation functions}
+\label{tab:activation-functions}
+\begin{tabularx}{\textwidth}{l X c X}
+\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Range} & \textbf{Derivative} \\
+\midrule
+Sigmoid &
+  $\sigmoid(z) = \dfrac{1}{1+e^{-z}}$ &
+  $(0,\,1)$ &
+  $\sigmoid(z)\bigl(1-\sigmoid(z)\bigr)$ \\
+ReLU &
+  $\ReLU(z) = \max(0,\,z)$ &
+  $[0,\,\infty)$ &
+  $\Indicator[z > 0]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\renewcommand{\arraystretch}{1}
+
 \subsubsection{Propagation Equations}
 \label{subsubsec:ml:neural-networks:propagation}
 
