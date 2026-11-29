@@ -27,7 +27,7 @@ This document covers machine learning techniques explored in the deep-ml problem
 
 \subsection{Distributions}
 \label{subsec:prob-stat:dist}
-The table below summarizes the PDF/PMF, CDF, mean, and variance of common distributions. For piecewise CDFs, the formula shown holds over the support of the distribution.
+The table below summarizes the PDF/PMF, CDF, mean, and variance of common distributions; for piecewise CDFs, the formula shown holds over the support of the distribution.
 
 \renewcommand{\arraystretch}{2.5}
 \begin{table}[h!]
@@ -66,153 +66,25 @@ $\operatorname{Bern}(p)$ &
 \label{subsubsec:prob-stat:softmax:prob}
 \begin{equation}
     \label{eq:softmax}
-    \sigmoid(\mathbf{z})_i = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}
+    \sigmoid(\mathbf{z})_i = \frac{e^{z_i}}{\sum_{j=1}^{\classes} e^{z_j}}
 \end{equation}
 
 \subsubsection{Logarithm of Softmax Probabilities}
 \label{subsubsec:prob-stat:softmax:log}
 \begin{equation}
     \label{eq:log-softmax}
-    \log \sigmoid(\mathbf{z})_i = z_i - \log \sum_{j=1}^{K} e^{z_j}
+    \log \sigmoid(\mathbf{z})_i = z_i - \log \sum_{j=1}^{\classes} e^{z_j}
 \end{equation}
 
 \subsubsection{Stable Softmax}
 \label{subsubsec:prob-stat:softmax:stable}
 \begin{equation}
     \label{eq:stable-softmax}
-    \sigmoid(\mathbf{z})_i = \frac{e^{z_i - \max_k z_k}}{\sum_{j=1}^{K} e^{z_j - \max_k z_k}}
+    \sigmoid(\mathbf{z})_i = \frac{e^{z_i - \max_k z_k}}{\sum_{j=1}^{\classes} e^{z_j - \max_k z_k}}
 \end{equation}
 
 \subsection{Maximum Likelihood Estimation}
 \label{subsec:prob-stat:maximum-likelihood-estimation}
-
-\section{Bias/Variance}
-\label{sec:bias-variance}
-Intuitively, a model with high bias underfits the data, and a model with high variance overfits it.
-
-\section{Regularization}
-\label{sec:regularization}
-Consider the linear regression objective:
-\begin{equation}
-    \label{eq:linear-regression}
-    \Loss(\weights) = \frac{1}{2} \sum_{i=1}^{m} \left(y^{(i)} - \weights^{\Transpose}\mathbf{x}^{(i)}\right)^2.
-\end{equation}
-Adding the regularizer $\frac{\lambda}{2}\lVert\weights\rVert_2^2$ penalizes large parameters and helps prevent overfitting:
-\begin{equation}
-    \label{eq:regularized-linear-regression}
-    \min_{\weights} \; \frac{1}{2} \sum_{i=1}^{m} \left(y^{(i)} - \weights^{\Transpose}\mathbf{x}^{(i)}\right)^2 + \frac{\lambda}{2}\lVert\weights\rVert_2^2.
-\end{equation}
-If $\lambda$ is too large, the model underfits, since the penalty forces $\weights$ toward zero. Setting $\lambda = 0$ recovers the unregularized objective.
-
-Similarly, we can regularize a classification algorithm, such as logistic regression, by subtracting the penalty from the log-likelihood:
-\begin{equation}
-    \label{eq:regularized-classification}
-    \hat{\weights} = \argmax_{\weights} \; \sum_{i=1}^{m} \log P\left(y^{(i)} \mid \mathbf{x}^{(i)}; \weights\right) - \frac{\lambda}{2}\lVert\weights\rVert_2^2.
-\end{equation}
-
-\section{Train/Dev/Test Sets}
-\label{sec:train-dev-test}
-We train each candidate model on the training set, compare the candidates on the dev set to select the best model (or hyperparameters), and then report the performance of the selected model on the test set. Compared with having only a train/test split, this keeps the test set untouched during model selection, so the test error remains an unbiased estimate of the generalization error instead of being overfit to the test set.
-
-How the data is divided among the three sets depends on the amount of data available. For a small dataset, a common split is 60/20/20. For a very large dataset, the dev and test sets only need to be large enough to compare models reliably, so 90\% or more of the data can go to the training set (e.g., 98/1/1).
-
-The dev set is also called the validation set or the hold-out cross-validation set.
-
-\section{$k$-Fold Cross-Validation}
-\label{sec:k-fold-cross-validation}
-$k$-fold cross-validation is a specific type of cross-validation that works well even on small datasets. We split the training set into $k$ folds. For each candidate model, we train $k$ times, each time on $k-1$ of the folds, and evaluate on the remaining fold. We then average the $k$ validation errors and pick the model with the lowest average error. A typical choice is $k = 10$. Optionally, the selected model is then retrained on the entire training set. In hold-out cross-validation, a fixed dev set is never used for training. In $k$-fold cross-validation, the held-out fold rotates, so every example is used for validation exactly once.
-
-\section{Decision Trees}
-\label{sec:decision-trees}
-Decision trees are interpretable, can work with categorical variables, and are fast to evaluate. However, they lack additive structure (i.e., predictions are not a sum of per-feature contributions, but rather a sequence of binary partitions), exhibit high variance, and tend to have low predictive accuracy on their own.
-
-\subsection{Binary Classification}
-\label{subsec:decision-trees:binary-classification}
-
-\subsection{Regression}
-\label{subsec:decision-trees:regression}
-
-\subsection{Multi-Class Classification}
-\label{subsec:decision-trees:multi-class-classification}
-
-\subsection{Regularization}
-\label{subsec:decision-trees:regularization}
-There are five ways to regularize decision trees:
-\begin{enumerate}
-    \item minimum leaf size
-    \item maximum tree depth
-    \item maximum number of nodes
-    \item minimum decrease in loss
-    \item pruning: using misclassification results on the validation set
-\end{enumerate}
-
-\subsection{Run Time}
-\label{subsec:decision-trees:run-time}
-Assuming we have $\examples$ data points, $\features$ features, and the maximum depth of the tree is $\depth$, each data point passes through $\BigO(\depth)$ nodes, and the cost at each node is $\BigO(\features)$. Thus, the total run-time is $\BigO(\depth \cdot \features \cdot \examples)$.
-
-\subsection{Losses}
-\label{subsec:decision-trees:losses}
-Let $p_k$ denote the fraction of training examples at the node belonging to class $k$, for $k = 1, \ldots, K$. The table below defines each impurity measure, the problems it is used in, and how class probabilities are assigned.
-
-\renewcommand{\arraystretch}{2}
-\begin{table}[h!]
-\centering
-\caption{Decision-tree impurity measures and classification rules}
-\label{tab:dt-losses}
-\begin{tabularx}{\textwidth}{l X c X}
-\toprule
-\textbf{Loss} & \textbf{Formula} & \textbf{Used In} & \textbf{Class Probability} \\
-\midrule
-Misclassification &
-  $E = 1 - \max_{k} p_k$ &
-  Classification &
-  $\hat{y} = \argmax_k\, p_k$ \\
-Cross-entropy &
-  $H = -\sum_{k=1}^K p_k \log p_k$ &
-  Classification, neural networks &
-  Softmax: $p_k = \sigmoid(\mathbf{z})_k$ \\
-Gini &
-  $G = 1 - \sum_{k=1}^K p_k^2$ &
-  Decision tree splits &
-  $p_k$ from leaf proportions \\
-\bottomrule
-\end{tabularx}
-\end{table}
-\renewcommand{\arraystretch}{1}
-
-\section{Ensemble Methods}
-\label{sec:ensemble-methods}
-Ways to ensemble models include: (1) using different algorithms trained on the same training set, (2) using different training sets, (3) bagging (short for bootstrap aggregation), and (4) boosting (e.g., AdaBoost or XGBoost).
-
-\subsection{Bootstrap}
-\label{subsec:ensemble-methods:bootstrap}
-Suppose the number of examples $\examples$ represents the whole population $P$. For each model, we take a bootstrap sample $Z_m$ and train a model $G_m$ on it. The meta-model $G$ averages all such models:
-\begin{equation}
-    \label{eq:bootstrap-aggregation}
-    G(x) = \frac{1}{M}\sum_{m=1}^{M} G_m(x).
-\end{equation}
-
-To analyze the bias-variance tradeoff, let $\rho$ be the pairwise correlation between any two base models and $\sigma^2$ be their common variance. The variance of the averaged model is:
-\begin{equation}
-    \label{eq:bagging-variance}
-    \Var(G(x)) = \rho\sigma^2 + \frac{1-\rho}{M}\sigma^2.
-\end{equation}
-Having more models (larger $M$) reduces the variance. However, as $M \to \infty$, the variance approaches $\rho\sigma^2$, so there is a lower bound on how much variance can be reduced. While decreasing the variance, the bias slightly increases due to random sub-sampling.
-
-\subsection{Decision Trees and Bagging}
-\label{subsec:ensemble-methods:decision-trees-bagging}
-Decision trees have high variance and low bias, making them an ideal fit for bagging. This combination is called a Random Forest. At each split, only a random subset of features is considered, which decorrelates the trees and further reduces variance.
-
-\subsection{Boosting}
-\label{subsec:ensemble-methods:boosting}
-Boosting works on decreasing the bias of the models, as opposed to bagging, which decreases the variance.
-
-\section{Neural Networks}
-\label{sec:neural-networks}
-Deep learning began accelerating when computational power, data availability, and algorithmic innovation all improved simultaneously. There are three key terms in deep learning: (1) a \textit{neuron}, which consists of a linear transformation followed by an activation function; (2) a \textit{model}, defined by its architecture and the number of trainable parameters; and (3) \textit{layers}, sets of neurons with no connections among themselves. Except for the input and output layers, the intermediate ones are called hidden layers. While the input layer captures low-level features such as edges, the hidden layers may learn higher-level representations such as shapes or object parts. Because we do not prescribe what they learn, they are called hidden; this is also the basis for terms such as \textit{black box} and \textit{end-to-end learning}.
-
-\subsection{Propagation Equations}
-\label{subsec:neural-networks:propagation}
 
 \section{Linear Algebra}
 \label{sec:linear-algebra}
@@ -273,33 +145,69 @@ To check whether a set of vectors is linearly independent, stack them into a mat
 \section{Machine Learning}
 \label{sec:ml}
 
+\subsection{Bias/Variance}
+\label{subsec:ml:bias-variance}
+Intuitively, a model with high bias underfits the data, and a model with high variance overfits it.
+
+\subsection{Regularization}
+\label{subsec:ml:regularization}
+Consider the linear regression cost (squared error; see also Table~\ref{tab:ml-losses}):
+\begin{equation}
+    \label{eq:linear-regression}
+    \cost(\weights) = \frac{1}{2} \sum_{i=1}^{m} \left(\truelabel^{(i)} - \weights^{\Transpose}\mathbf{x}^{(i)}\right)^2.
+\end{equation}
+Adding the regularizer $\frac{\lambda}{2}\lVert\weights\rVert_2^2$ penalizes large parameters and helps prevent overfitting:
+\begin{equation}
+    \label{eq:regularized-linear-regression}
+    \min_{\weights} \; \frac{1}{2} \sum_{i=1}^{m} \left(\truelabel^{(i)} - \weights^{\Transpose}\mathbf{x}^{(i)}\right)^2 + \frac{\lambda}{2}\lVert\weights\rVert_2^2.
+\end{equation}
+If $\lambda$ is too large, the model underfits, since the penalty forces $\weights$ toward zero. Setting $\lambda = 0$ recovers the unregularized objective.
+
+Similarly, we can regularize a classification algorithm, such as logistic regression, by subtracting the penalty from the log-likelihood:
+\begin{equation}
+    \label{eq:regularized-classification}
+    \hat{\weights} = \argmax_{\weights} \; \sum_{i=1}^{m} \log P\left(\truelabel^{(i)} \mid \mathbf{x}^{(i)}; \weights\right) - \frac{\lambda}{2}\lVert\weights\rVert_2^2.
+\end{equation}
+
+\subsection{Train/Dev/Test Sets}
+\label{subsec:ml:train-dev-test}
+We train each candidate model on the training set, compare the candidates on the dev set to select the best model (or hyperparameters), and then report the performance of the selected model on the test set. Compared with having only a train/test split, this keeps the test set untouched during model selection, so the test error remains an unbiased estimate of the generalization error instead of being overfit to the test set.
+
+How the data is divided among the three sets depends on the amount of data available. For a small dataset, a common split is 60/20/20. For a very large dataset, the dev and test sets only need to be large enough to compare models reliably, so 90\% or more of the data can go to the training set (e.g., 98/1/1).
+
+The dev set is also called the validation set or the hold-out cross-validation set.
+
+\subsection{$k$-Fold Cross-Validation}
+\label{subsec:ml:k-fold-cross-validation}
+$k$-fold cross-validation is a specific type of cross-validation that works well even on small datasets. We split the training set into $k$ folds. For each candidate model, we train $k$ times, each time on $k-1$ of the folds, and evaluate on the remaining fold. We then average the $k$ validation errors and pick the model with the lowest average error. A typical choice is $k = 10$. Optionally, the selected model is then retrained on the entire training set. In hold-out cross-validation, a fixed dev set is never used for training. In $k$-fold cross-validation, the held-out fold rotates, so every example is used for validation exactly once.
+
 \subsection{Logistic Regression}
 \label{subsec:ml:logistic-regression}
-Suppose our goal is to find cats in images, where the label of each image is 1 if at least one cat is present and 0 otherwise. Consider an image $\image \in \R^{64 \times 64 \times 3}$, a $64 \times 64$ RGB image. The logistic regression algorithm is:
+Logistic regression is used for binary classification and minimizes the binary cross-entropy cost (see Table~\ref{tab:ml-losses}). Suppose our goal is to find cats in images, where the label $\truelabel = 1$ if at least one cat is present and $\truelabel = 0$ otherwise. Consider an image $\image \in \R^{64 \times 64 \times 3}$, a $64 \times 64$ RGB image. The algorithm is:
 \begin{enumerate}
     \item Initialize $\weights$ and $\bias$.
-    \item Find the optimal $\weights$ and $\bias$ by minimizing the binary cross-entropy loss:
+    \item Find the optimal $\weights$ and $\bias$ by minimizing the binary cross-entropy cost:
     \begin{equation}
-        \label{eq:logistic-regression-loss}
-        \Loss(\weights, \bias) = -\frac{1}{\examples}\sum_{i=1}^{\examples}\left[y^{(i)}\log\hat{y}^{(i)} + (1-y^{(i)})\log(1-\hat{y}^{(i)})\right],
+        \label{eq:logistic-regression-cost}
+        \cost(\weights, \bias) = -\frac{1}{\examples}\sum_{i=1}^{\examples}\left[\truelabel^{(i)}\log\prediction^{(i)} + (1-\truelabel^{(i)})\log(1-\prediction^{(i)})\right],
     \end{equation}
-    where $\hat{y}^{(i)} = \sigmoid\!\left(\weights^{\Transpose}\mathbf{x}^{(i)} + \bias\right)$.
-    \item Predict $\hat{y} = \sigmoid\!\left(\weights^{\Transpose}\mathbf{x} + \bias\right)$.
+    where $\prediction^{(i)} = \sigmoid\!\left(\weights^{\Transpose}\mathbf{x}^{(i)} + \bias\right)$.
+    \item Predict $\prediction = \sigmoid\!\left(\weights^{\Transpose}\mathbf{x} + \bias\right)$.
 \end{enumerate}
-The number of parameters of this model is $64 \times 64 \times 3 + 1$, equal to the dimension of $\weights$ plus the dimension of $\bias$.
+The number of parameters is $64 \times 64 \times 3 + 1$, equal to the dimension of $\weights$ plus the dimension of $\bias$.
 
 \subsection{Multi-class Classification}
 \label{subsec:ml:multi-class-classification}
-Suppose we want to classify an image as cat, lion, or iguana. We add one output unit per class and apply softmax to ensure the outputs form a valid probability distribution. The number of trainable parameters is the same as in the binary case scaled by the number of classes.
+Suppose we want to classify an image as cat, lion, or iguana. We add one output unit per class and apply softmax to ensure the outputs form a valid probability distribution. The number of trainable parameters is the same as in the binary case scaled by the number of classes. This setting uses multi-class cross-entropy loss (see Table~\ref{tab:ml-losses}).
 
 \subsubsection{Loss}
 \label{subsubsec:ml:multi-class-classification:loss}
-The multi-class cross-entropy loss sums the log-loss across all $K$ classes:
+The multi-class cross-entropy loss sums the log-loss across all $\classes$ classes:
 \begin{equation}
     \label{eq:multi-class-loss}
-    \Loss = -\sum_{k=1}^{K} y_k \log \hat{y}_k,
+    \Loss = -\sum_{k=1}^{\classes} \Indicator[\truelabel = k]\,\log \prediction_k,
 \end{equation}
-where $y_k = \Indicator[y = k]$ is the one-hot label and $\hat{y}_k = \sigmoid(\mathbf{z})_k$ is the softmax probability for class $k$.
+where $\Indicator[\truelabel = k]$ is 1 when the true class is $k$ and $\prediction_k = \sigmoid(\mathbf{z})_k$ is the softmax probability for class $k$.
 
 \subsection{Generative Learning Algorithms}
 \label{subsec:ml:gla}
@@ -309,10 +217,10 @@ where $y_k = \Indicator[y = k]$ is the one-hot label and $\hat{y}_k = \sigmoid(\
 
 \subsubsection{Naive Bayes}
 \label{subsubsec:ml:gla:nb}
-The Naive Bayes classifier relies on the naive assumption that the features are conditionally independent of one another given the class. Suppose the label $y$ takes one of $K$ classes $C_1, \ldots, C_K$, and we are given a feature vector $\mathbf{x} = (x_1, \ldots, x_n)$. The Naive Bayes classifier assigns the class label $\hat{y} = C_k$ for some $k$, $1 \leq k \leq K$, as follows:
+The Naive Bayes classifier relies on the naive assumption that the features are conditionally independent of one another given the class. Suppose the label $\truelabel$ takes one of $\classes$ classes $\class{1}, \ldots, \class{\classes}$, and we are given a feature vector $\mathbf{x} = (x_1, \ldots, x_n)$. The Naive Bayes classifier assigns the predicted class $\prediction = \class{k}$ for some $k$, $1 \leq k \leq \classes$, as follows:
 \begin{equation}
-\label{eq:naive-bayes}
-    \hat{y} = \argmax_{1 \leq k \leq K} p(C_k) \prod_{i=1}^{n} p(x_i \mid C_k).
+    \label{eq:naive-bayes}
+    \prediction = \argmax_{1 \leq k \leq \classes} p(\class{k}) \prod_{i=1}^{n} p(x_i \mid \class{k}).
 \end{equation}
 
 \subsubsection{Laplace Smoothing}
@@ -320,16 +228,119 @@ The Naive Bayes classifier relies on the naive assumption that the features are 
 Laplace smoothing (additive smoothing) prevents zero-probability estimates when a feature value does not appear in the training data for a given class. For a discrete feature $x_i$ taking value $v$, the smoothed class-conditional probability is:
 \begin{equation}
     \label{eq:laplace-class-cond}
-    \hat{P}(x_i = v \mid C_k) = \frac{N_{k,i,v} + \alpha}{M_k + \alpha\, d_i},
+    \hat{P}(x_i = v \mid \class{k}) = \frac{N_{k,i,v} + \alpha}{M_k + \alpha\, d_i},
 \end{equation}
-where $N_{k,i,v} = \#\{m : x_i^{(m)} = v,\, y^{(m)} = C_k\}$ is the number of training examples in class $C_k$ for which feature $x_i$ equals $v$, $M_k$ is the total number of training examples in class $C_k$, $d_i = \lvert V_i \rvert$ is the number of distinct values feature $x_i$ can take, and $\alpha > 0$ is the smoothing parameter ($\alpha = 1$ for Laplace smoothing; $0 < \alpha < 1$ for Lidstone smoothing).
+where $N_{k,i,v} = \#\{m : x_i^{(m)} = v,\, \truelabel^{(m)} = \class{k}\}$ is the number of training examples in class $\class{k}$ for which feature $x_i$ equals $v$, $M_k$ is the total number of training examples in class $\class{k}$, $d_i = \lvert V_i \rvert$ is the number of distinct values feature $x_i$ can take, and $\alpha > 0$ is the smoothing parameter ($\alpha = 1$ for Laplace smoothing; $0 < \alpha < 1$ for Lidstone smoothing).
 
 The smoothed class prior is:
 \begin{equation}
     \label{eq:laplace-prior}
-    \hat{P}(C_k) = \frac{M_k + \alpha}{M + \alpha K},
+    \hat{P}(\class{k}) = \frac{M_k + \alpha}{M + \alpha \classes},
 \end{equation}
-where $M$ is the total number of training examples and $K$ is the number of classes.
+where $M$ is the total number of training examples and $\classes$ is the number of classes.
 
+\subsection{Decision Trees}
+\label{subsec:ml:decision-trees}
+Decision trees are interpretable, can work with categorical variables, and are fast to evaluate. However, they lack additive structure (i.e., predictions are not a sum of per-feature contributions, but rather a sequence of binary partitions), exhibit high variance, and tend to have low predictive accuracy on their own. Node splits are chosen to minimize a node impurity measure (see Table~\ref{tab:ml-losses}).
+
+\subsubsection{Binary Classification}
+\label{subsubsec:ml:decision-trees:binary-classification}
+
+\subsubsection{Regression}
+\label{subsubsec:ml:decision-trees:regression}
+
+\subsubsection{Multi-Class Classification}
+\label{subsubsec:ml:decision-trees:multi-class-classification}
+
+\subsubsection{Regularization}
+\label{subsubsec:ml:decision-trees:regularization}
+There are five ways to regularize decision trees:
+\begin{enumerate}
+    \item minimum leaf size
+    \item maximum tree depth
+    \item maximum number of nodes
+    \item minimum decrease in loss
+    \item pruning: using misclassification results on the validation set
+\end{enumerate}
+
+\subsubsection{Run Time}
+\label{subsubsec:ml:decision-trees:run-time}
+Assuming we have $\examples$ data points, $\features$ features, and the maximum depth of the tree is $\depth$, each data point passes through $\BigO(\depth)$ nodes, and the cost at each node is $\BigO(\features)$. Thus, the total run-time is $\BigO(\depth \cdot \features \cdot \examples)$.
+
+\subsection{Ensemble Methods}
+\label{subsec:ml:ensemble-methods}
+Ways to ensemble models include: (1) using different algorithms trained on the same training set, (2) using different training sets, (3) bagging (short for bootstrap aggregation), and (4) boosting (e.g., AdaBoost or XGBoost).
+
+\subsubsection{Bootstrap}
+\label{subsubsec:ml:ensemble-methods:bootstrap}
+Suppose the number of examples $\examples$ represents the whole population $P$. For each model, we take a bootstrap sample $Z_m$ and train a model $G_m$ on it. The meta-model $G$ averages all such models:
+\begin{equation}
+    \label{eq:bootstrap-aggregation}
+    G(x) = \frac{1}{M}\sum_{m=1}^{M} G_m(x).
+\end{equation}
+
+To analyze the bias-variance tradeoff, let $\rho$ be the pairwise correlation between any two base models and $\sigma^2$ be their common variance. The variance of the averaged model is:
+\begin{equation}
+    \label{eq:bagging-variance}
+    \Var(G(x)) = \rho\sigma^2 + \frac{1-\rho}{M}\sigma^2.
+\end{equation}
+Having more models (larger $M$) reduces the variance. However, as $M \to \infty$, the variance approaches $\rho\sigma^2$, so there is a lower bound on how much variance can be reduced. While decreasing the variance, the bias slightly increases due to random sub-sampling.
+
+\subsubsection{Decision Trees and Bagging}
+\label{subsubsec:ml:ensemble-methods:decision-trees-bagging}
+Decision trees have high variance and low bias, making them an ideal fit for bagging. This combination is called a Random Forest. At each split, only a random subset of features is considered, which decorrelates the trees and further reduces variance.
+
+\subsubsection{Boosting}
+\label{subsubsec:ml:ensemble-methods:boosting}
+Boosting works on decreasing the bias of the models, as opposed to bagging, which decreases the variance.
+
+\subsection{Neural Networks}
+\label{subsec:ml:neural-networks}
+Deep learning began accelerating when computational power, data availability, and algorithmic innovation all improved simultaneously. There are three key terms in deep learning: (1) a \textit{neuron}, which consists of a linear transformation followed by an activation function; (2) a \textit{model}, defined by its architecture and the number of trainable parameters; and (3) \textit{layers}, sets of neurons with no connections among themselves. Except for the input and output layers, the intermediate ones are called hidden layers. While the input layer captures low-level features such as edges, the hidden layers may learn higher-level representations such as shapes or object parts. Because we do not prescribe what they learn, they are called hidden; this is also the basis for terms such as \textit{black box} and \textit{end-to-end learning}.
+
+\subsubsection{Propagation Equations}
+\label{subsubsec:ml:neural-networks:propagation}
+
+\subsection{Losses}
+\label{subsec:ml:losses}
+A \textbf{loss function} $\Loss$ measures the error on a single training example; a \textbf{cost function} $\cost$ measures the overall error across the full training set, typically as the average loss: $\cost = \frac{1}{\examples}\sum_{i=1}^{\examples}\Loss^{(i)}$.
+
+\renewcommand{\arraystretch}{2.2}
+\begin{table}[h!]
+\centering
+\caption{Loss and cost functions}
+\label{tab:ml-losses}
+\begin{tabularx}{\textwidth}{l X X l}
+\toprule
+\textbf{Name} & \textbf{Loss $\Loss$ (per example)} & \textbf{Cost $\cost$ (per dataset)} & \textbf{Used In} \\
+\midrule
+Squared error &
+  $\dfrac{1}{2}\bigl(\truelabel - \prediction\bigr)^2$ &
+  $\dfrac{1}{2\examples}\displaystyle\sum_{i=1}^{\examples}\bigl(\truelabel^{(i)} - \prediction^{(i)}\bigr)^2$ &
+  Linear regression \\
+Binary cross-entropy &
+  $-\bigl[\truelabel\log\prediction + (1{-}\truelabel)\log(1{-}\prediction)\bigr]$ &
+  $\dfrac{1}{\examples}\displaystyle\sum_{i=1}^{\examples}\Loss^{(i)}$ &
+  Logistic regression \\
+Multi-class cross-entropy &
+  $-\displaystyle\sum_{k=1}^{\classes}\Indicator[\truelabel{=}k]\log\prediction_k$ &
+  $\dfrac{1}{\examples}\displaystyle\sum_{i=1}^{\examples}\Loss^{(i)}$ &
+  Multi-class classification \\
+\midrule
+\multicolumn{4}{l}{\textit{Node impurity measures (per node; $p_k =$ fraction of class $k$ examples at that node)}} \\
+\midrule
+Misclassification &
+  \multicolumn{2}{c}{$1 - \max_{k}\, p_k$} &
+  Decision trees \\
+Gini &
+  \multicolumn{2}{c}{$1 - \displaystyle\sum_{k=1}^{\classes} p_k^2$} &
+  Decision trees \\
+Node cross-entropy &
+  \multicolumn{2}{c}{$-\displaystyle\sum_{k=1}^{\classes} p_k \log p_k$} &
+  Decision trees \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\renewcommand{\arraystretch}{1}
 
 \end{document}
