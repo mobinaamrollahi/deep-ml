@@ -302,6 +302,35 @@ Decision trees have high variance and low bias, making them an ideal fit for bag
 \label{subsec:ensemble-methods:boosting}
 Boosting works on decreasing the bias of the models, as opposed to bagging, which decreases the variance.
 
+\section{Neural Networks}
+Deep learning started accelerating when the computaional power, data avialability, and distictiveness in algorithms started to increase. There are two terms in the deep learning:
+1) neuron which consists of the linear and activation part. 2) and model, which is the architecture and the numebr of parameters. 3) layers: nodes that have no connection to each other: except for input and the output layer, the ones in the middle are hidden layers. While the input layer understands the fundamental information of the images such as edges, then the hidden layers might understand the mouth or ears. However, since we don't know what they'll learn, they're called hidden layers. Some times names such as black box or end-to-end learning might ring a bell.
+
+\subsection{Representing Logsitic Regression as a Deep learning}
+Suppose our goal is to find cates in the images, where the label of each image is 1 if there's at least one cat present in the image, and zero otherwise.  Then, consider an image $\image \in \R^{64 \times 64 \times 3}$ to be a 64 by 64 image with the RGB channles. In the regual logisting regression model, we'll follow the following algorithm:
+\begin{enumerate}
+    \item intialize $\weights$, $\bias$
+    \item Find the optimal $\weights,$ $\bias$
+    \item Use $\hat{y} = \sigma(\weights X +b)$ to predict the output of prediction
+\end{enumerate}
+To find the optimal value of $\weights$, and $\bias$ on the second step, 
+\begin{equation}
+    put the logistixc regressio weights.
+\end{equation}
+In number of parameters of such model is $64 \times 64 \times 3 + 1$, which is the dimension of $\weights$ + the dimension of $\bias$.
+
+\subsection{Multi-class Classification}
+Suppose we want to fine cat/lion/igvana. To be able to do such prediction, we can add one layer dedicated to each class. To make sure that only one of the outcomes becomes most likely, we can use the softmax probability for three classes. Both methods have the same number of trainable parameters. 
+
+\subsubsection{Loss}
+we will have three loss functions, and sum them together. 
+\begin{equation}
+    write the logg loss for multi-class. 
+\end{equation}
+
+\subsection{Propagation Equations}
+
+
 \section{Linear Algebra}
 \label{sec:linear-algebra}
 
