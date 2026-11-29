@@ -329,6 +329,14 @@ Boosting works on decreasing the bias of the models, as opposed to bagging, whic
     \node[font=\small] at (0,   3.2) {\textbf{Input}};
     \node[font=\small] at (3.5, 3.2) {\textbf{Hidden}};
     \node[font=\small] at (7,   3.2) {\textbf{Output}};
+
+    % Weight matrix labels between layers
+    \node[gray, font=\small] at (1.75, 2.8) {$\weights^{[1]}$};
+    \node[gray, font=\small] at (5.25, 2.8) {$\weights^{[2]}$};
+
+    % Activation function labels below layers
+    \node[font=\footnotesize] at (3.5, -2.3) {$g^{[1]}(\cdot)$};
+    \node[font=\footnotesize] at (7,   -1.3) {$g^{[2]}(\cdot)$};
 \end{tikzpicture}
 \caption{Fully connected neural network: 3 input neurons, 1 hidden layer with 2 neurons, 1 output neuron.}
 \label{fig:neural-network}
@@ -364,6 +372,31 @@ ReLU &
 
 \subsubsection{Propagation Equations}
 \label{subsubsec:ml:neural-networks:propagation}
+For the network in Figure~\ref{fig:neural-network}, denote the weight matrix and bias for layer $l$ as $\weights^{[l]}$ and $\bias^{[l]}$, the pre-activation as $z^{[l]}$, the post-activation as $a^{[l]}$, and the activation function as $g^{[l]}$.
+
+\paragraph{Layer 1 (Input $\to$ Hidden)}
+\label{para:ml:neural-networks:propagation:layer-1}
+\begin{equation}
+    \label{eq:nn-preact-1}
+    z^{[1]} = \weights^{[1]} \mathbf{x} + \bias^{[1]}, \qquad \weights^{[1]} \in \R^{2 \times 3},\quad \bias^{[1]} \in \R^{2}
+\end{equation}
+\begin{equation}
+    \label{eq:nn-act-1}
+    a^{[1]} = g^{[1]}\!\left(z^{[1]}\right)
+\end{equation}
+
+\paragraph{Layer 2 (Hidden $\to$ Output)}
+\label{para:ml:neural-networks:propagation:layer-2}
+\begin{equation}
+    \label{eq:nn-preact-2}
+    z^{[2]} = \weights^{[2]} a^{[1]} + \bias^{[2]}, \qquad \weights^{[2]} \in \R^{1 \times 2},\quad \bias^{[2]} \in \R
+\end{equation}
+\begin{equation}
+    \label{eq:nn-act-2}
+    \prediction = a^{[2]} = g^{[2]}\!\left(z^{[2]}\right)
+\end{equation}
+
+For binary classification, a common choice is $g^{[1]} = \ReLU$ and $g^{[2]} = \sigmoid$.
 
 \subsection{Losses}
 \label{subsec:ml:losses}
