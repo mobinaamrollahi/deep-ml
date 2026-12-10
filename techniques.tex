@@ -367,6 +367,8 @@ ReLU &
   $\ReLU(z) = \max(0,\,z)$ &
   $[0,\,\infty)$ &
   $\Indicator[z > 0]$ \\
+\midrule
+
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -444,6 +446,11 @@ With learning rate $\alpha$:
     b^{[2]} \leftarrow b^{[2]} - \alpha\,\delta^{[2]}
 \end{equation}
 
+\subsubsection{Imporving neural Networks}
+\begin{enumerate}
+    \item using proper activation functions: sigmoid, Relu, Tanh
+    \item 
+\end{enumerate}
 \subsection{Losses}
 \label{subsec:ml:losses}
 A \textbf{loss function} $\Loss$ measures the error on a single training example; a \textbf{cost function} $\cost$ measures the overall error across the full training set, typically as the average loss: $\cost = \frac{1}{\examples}\sum_{i=1}^{\examples}\Loss^{(i)}$.
