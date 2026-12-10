@@ -14,3 +14,7 @@
 ## Numpy
 
 6. Keep every item in the Numpy section's itemized list to at most 120 characters.
+
+## Diffusion Models
+
+7. `diffusion_model.tex` has two parts. Its Plan section is a progress tracker, maintained like `backup_plan.tex`. Everything after the Plan section is notes and follows the same rules as `techniques.tex` (rules 2–5).
